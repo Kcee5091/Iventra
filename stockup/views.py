@@ -45,6 +45,8 @@ def index(request):
                        "total_units": summary['total_units'] or 0, "inventory_value": summary['inventory_value'] or 0 } )
 
 
+
+
 def load_more_sales(request):
     history = Sales.objects.filter(product__owner=request.user).order_by('-created_at')
     paginator = Paginator(history, 10)

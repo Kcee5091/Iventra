@@ -27,9 +27,7 @@ class IventoryForm(forms.ModelForm):
                     "class": "form-control",
                     "placeholder": "e.g. Samsung Galaxy A15"
                 }),
-                "category": forms.Select(attrs={
-                    "class": "form-select"
-                }),
+                
                 "price": forms.NumberInput(attrs={
                     "class": "form-control",
                     "placeholder": "0.00",
