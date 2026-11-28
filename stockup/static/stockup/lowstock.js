@@ -1,24 +1,23 @@
 const searchInput = document.getElementById("product-search");
 const filterButtons = document.querySelectorAll(".filter-btn");
-const productRows = document.querySelectorAll(".product-row");
+const variantRows = document.querySelectorAll(".product-row");
 const emptySearch = document.getElementById("empty-search");
 
 let activeFilter = "all";
 
-function filterProducts() {
+function filterVariants() {
     const searchTerm = searchInput.value.toLowerCase().trim();
-
     let visibleCount = 0;
 
-    productRows.forEach(row => {
-        const productName = row.dataset.name;
-        const productStatus = row.dataset.status;
+    variantRows.forEach(row => {
+        const variantName = row.dataset.name;
+        const variantStatus = row.dataset.status;
 
-        const matchesSearch = productName.includes(searchTerm);
+        const matchesSearch = variantName.includes(searchTerm);
 
         const matchesFilter =
             activeFilter === "all" ||
-            activeFilter === productStatus;
+            activeFilter === variantStatus;
 
         const visible = matchesSearch && matchesFilter;
 
@@ -34,23 +33,17 @@ function filterProducts() {
     }
 }
 
-// Search
 if (searchInput) {
-    searchInput.addEventListener("input", filterProducts);
+    searchInput.addEventListener("input", filterVariants);
 }
 
-// Filters
 filterButtons.forEach(button => {
     button.addEventListener("click", () => {
-
-        filterButtons.forEach(btn => {
-            btn.classList.remove("active");
-        });
+        filterButtons.forEach(btn => btn.classList.remove("active"));
 
         button.classList.add("active");
-
         activeFilter = button.dataset.filter;
 
-        filterProducts();
+        filterVariants();
     });
 });

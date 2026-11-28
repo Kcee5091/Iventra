@@ -1,6 +1,7 @@
-const productSelect = document.getElementById("id_product");
+const variantSelect = document.getElementById("id_variant");
 const quantityInput = document.getElementById("id_quantity");
 
+const selectedVariant = document.getElementById("selected-variant");
 const availableStock = document.getElementById("available-stock");
 const sellingPrice = document.getElementById("selling-price");
 const quantityHint = document.getElementById("quantity-hint");
@@ -13,15 +14,16 @@ const saleSubmit = document.getElementById("sale-submit");
 let selectedPrice = 0;
 let selectedStock = 0;
 
-const money = new Intl.NumberFormat("en-NG", {
+const money = new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: "NGN"
+    currency: "USD"
 });
 
 function updateSaleSummary() {
     const quantity = Number(quantityInput.value);
 
     summaryQuantity.textContent = quantity > 0 ? quantity : "—";
+
     summaryPrice.textContent = selectedPrice > 0
         ? money.format(selectedPrice)
         : "—";
@@ -40,16 +42,19 @@ function updateSaleSummary() {
     saleSubmit.disabled = !selectedPrice || !validQuantity;
 }
 
-function updateProductInfo() {
-    const selectedOption = productSelect.selectedOptions[0];
+function updateVariantInfo() {
+    const selectedOption = variantSelect.selectedOptions[0];
 
     if (!selectedOption || !selectedOption.value) {
         selectedPrice = 0;
         selectedStock = 0;
 
+        selectedVariant.textContent = "—";
         availableStock.textContent = "—";
         sellingPrice.textContent = "—";
-        quantityHint.textContent = "Select a product to see available quantity.";
+
+        quantityHint.textContent =
+            "Select a product variant to see available quantity.";
 
         quantityInput.value = "";
         quantityInput.removeAttribute("max");
@@ -61,18 +66,21 @@ function updateProductInfo() {
     selectedPrice = Number(selectedOption.dataset.price);
     selectedStock = Number(selectedOption.dataset.quantity);
 
+    selectedVariant.textContent = selectedOption.dataset.label;
     availableStock.textContent = `${selectedStock} units`;
     sellingPrice.textContent = money.format(selectedPrice);
 
     quantityInput.max = selectedStock;
-    quantityHint.textContent = `Maximum available: ${selectedStock} units`;
+
+    quantityHint.textContent =
+        `Maximum available: ${selectedStock} units`;
 
     updateSaleSummary();
 }
 
-productSelect.addEventListener("change", updateProductInfo);
+variantSelect.addEventListener("change", updateVariantInfo);
 quantityInput.addEventListener("input", updateSaleSummary);
 
-// Display the selected product again after a form validation error.
-updateProductInfo();
+// Restore the selected variant after a form validation error.
+updateVariantInfo();
 updateSaleSummary();

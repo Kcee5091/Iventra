@@ -1,7 +1,7 @@
 {% extends "stockup/base.html" %}
 {% load static humanize %}
 
-{% block title %}Product Details | StockUp{% endblock %}
+{% block title %}Product Details | Iventra{% endblock %}
 
 {% block header_actions %}
 <div class="container pt-4">
@@ -87,84 +87,66 @@
     <!-- Product Overview -->
     <div class="detail-card p-4 mb-4">
 
-        <div class="d-flex flex-column flex-sm-row
-                    justify-content-between gap-3">
+        <div class="d-flex gap-3 align-items-start">
 
-            <div class="d-flex gap-3 align-items-start">
-
-                <div class="product-icon">
-                    <i class="bi bi-box-seam"></i>
-                </div>
-
-                <div>
-                    <p class="detail-label mb-1">Product Details</p>
-
-                    <h3 class="fw-bold mb-1">
-                        {{ product.product_name }}
-                    </h3>
-
-                    <p class="text-muted small mb-2">
-                        {{ product.category }}
-                    </p>
-
-                    {% if product.quantity == 0 %}
-                        <span class="badge bg-danger-subtle text-danger">
-                            Out of Stock
-                        </span>
-                    {% elif product.quantity <= product.is_low_stock %}
-                        <span class="badge bg-warning-subtle text-warning-emphasis">
-                            Low Stock
-                        </span>
-                    {% else %}
-                        <span class="badge bg-success-subtle text-success">
-                            In Stock
-                        </span>
-                    {% endif %}
-                </div>
-
+            <div class="product-icon">
+                <i class="bi bi-box-seam"></i>
             </div>
 
-            <div class="text-sm-end">
-                <p class="detail-label mb-1">Selling Price</p>
-                <h2 class="fw-bold mb-0">
-                    ₦{{ product.price|floatformat:2| intcomma }}
-                </h2>
+            <div>
+                <p class="detail-label mb-1">Product Details</p>
+
+                <h3 class="fw-bold mb-1">
+                    {{ product.product_name }}
+                </h3>
+
+                <p class="text-muted small mb-2">
+                    {{ product.category }}
+                </p>
+
+                {% if total_quantity == 0 %}
+                    <span class="badge bg-danger-subtle text-danger">
+                        Out of Stock
+                    </span>
+                {% elif low_stock %}
+                    <span class="badge bg-warning-subtle text-warning-emphasis">
+                        Low Stock
+                    </span>
+                {% else %}
+                    <span class="badge bg-success-subtle text-success">
+                        In Stock
+                    </span>
+                {% endif %}
             </div>
 
         </div>
 
     </div>
 
-
-    <!-- Stock Information -->
+    <!-- Stock Summary -->
     <div class="row g-3 mb-4">
 
         <div class="col-6">
             <div class="detail-card p-3 p-sm-4 h-100">
-                <p class="detail-label mb-2">Available Stock</p>
-
+                <p class="detail-label mb-2">Total Available Stock</p>
                 <h2 class="detail-number mb-1">
-                    {{ product.quantity|intcomma }}
+                    {{ total_quantity|intcomma }}
                 </h2>
-
                 <small class="text-muted">Units remaining</small>
             </div>
         </div>
 
         <div class="col-6">
             <div class="detail-card p-3 p-sm-4 h-100">
-                <p class="detail-label mb-2">Low Stock Threshold</p>
-
+                <p class="detail-label mb-2">Total Variants</p>
                 <h2 class="detail-number mb-1">
-                    {{ product.is_low_stock |intcomma }}
+                    {{ variants|length }}
                 </h2>
-
-                <small class="text-muted">Minimum stock level</small>
+                <small class="text-muted">Sizes and colours</small>
             </div>
         </div>
 
     </div>
-
 
     <!-- Product Information -->
     <div class="detail-card p-4 mb-4">
@@ -181,13 +163,6 @@
             <span class="small fw-medium">{{ product.category }}</span>
         </div>
 
-        <div class="d-flex justify-content-between py-2 border-bottom">
-            <span class="detail-label">Selling Price</span>
-            <span class="small fw-medium">
-                ₦{{ product.price|floatformat:2 | intcomma }}
-            </span>
-        </div>
-
         <div class="d-flex justify-content-between py-2">
             <span class="detail-label">Date Added</span>
             <span class="small fw-medium">
@@ -197,42 +172,181 @@
 
     </div>
 
+    <!-- Product Variants -->
+    <div class="detail-card p-4 mb-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Product Variants</h5>
+            <span class="text-muted small">
+                {{ variants|length }} variant{{ variants|length|pluralize }}
+            </span>
+        </div>
+
+        {% for variant in variants %}
+
+            <div class="py-3 {% if not forloop.last %}border-bottom{% endif %}">
+
+                <div class="d-flex justify-content-between align-items-start gap-3">
+
+                    <div>
+                        <p class="fw-semibold mb-1">
+                            {% if variant.size %}<span> Size: {{ variant.size }}</span>{% endif %}
+                            {% if variant.size and variant.colour %} / {% endif %}
+                            {% if variant.colour %} <span>Colour: {{ variant.colour }}</span>{% endif %}
+                            {% if not variant.size and not variant.colour %}
+                                Default Variant
+                            {% endif %}
+                        </p>
+
+                        <small class="text-muted">
+                            SKU: {{ variant.sku|default:"Not assigned" }}
+                        </small>
+                    </div>
+
+                    <div class="text-end">
+                        <p class="fw-bold mb-1">
+                            ${{ variant.price|floatformat:2|intcomma }}
+                        </p>
+
+                        {% if variant.quantity == 0 %}
+                            <span class="badge bg-danger-subtle text-danger">
+                                Out of Stock
+                            </span>
+                        {% elif variant.quantity <= variant.is_low_stock %}
+                            <span class="badge bg-warning-subtle text-warning-emphasis">
+                                Low Stock
+                            </span>
+                        {% else %}
+                            <span class="badge bg-success-subtle text-success">
+                                In Stock
+                            </span>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <div>
+                        <small class="text-muted">
+                            Available: {{ variant.quantity|intcomma }} units
+                        </small>
+                        <br>
+                        <small class="text-muted">
+                            Alert at: {{ variant.is_low_stock|intcomma }} units
+                        </small>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-outline-dark edit-variant"
+                        data-variant-id="{{ variant.id }}"
+                        data-sku="{{ variant.sku }}"
+                        data-size="{{ variant.size }}"
+                        data-colour="{{ variant.colour }}"
+                        data-quantity="{{ variant.quantity }}"
+                        data-price="{{ variant.price }}"
+                        data-threshold="{{ variant.is_low_stock }}">
+                        <i class="bi bi-pencil me-1"></i>
+                        Edit
+                    </button>
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <p class="text-muted small mb-0">
+                No variants have been added yet.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- Add / Edit Variant -->
+    <div class="detail-card p-4 mb-4">
+
+        <h5 class="fw-bold mb-1" id="variant-form-title">
+            Add Variant
+        </h5>
+
+        <p class="text-muted small mb-3">
+            Add another size or colour, or update an existing variant.
+        </p>
+
+        <form id="variant-form"
+            method="POST"
+            action="{% url 'details' product.id %}">
+
+            {% csrf_token %}
+
+            <input type="hidden"
+                name="variant_id"
+                id="variant-id"
+                value="{{ request.POST.variant_id|default:'' }}">
+
+            {{ variant_form.non_field_errors }}
+            {{ variant_form.as_p }}
+
+            <button type="submit"
+                    id="variant-submit"
+                    class="btn btn-dark w-100 mt-2">
+                <i class="bi bi-plus-lg me-2"></i>
+                Add Variant
+            </button>
+
+            <button type="button"
+                    id="cancel-variant-edit"
+                    class="btn btn-light w-100 mt-2 d-none">
+                Cancel Edit
+            </button>
+
+        </form>
+
+    </div>
 
     <!-- Product Actions -->
     <div class="row g-3 mb-4">
 
         <!-- Edit Product -->
-       
         <div class="detail-card p-4 h-100">
-    <div class="d-flex align-items-center gap-2 mb-3">
-        <i class="bi bi-pencil-square"></i>
-        <h6 class="fw-semibold mb-0">Edit Product</h6>
-    </div>
 
-    <button type="button" id="show-edit-form" class="btn btn-outline-dark w-100">
-        <i class="bi bi-pencil me-2"></i>
-        Edit Product
-    </button>
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <i class="bi bi-pencil-square"></i>
+                <h6 class="fw-semibold mb-0">Edit Product</h6>
+            </div>
 
-    <div id="edit-form-container" class="d-none mt-3" data-has-errors="{{ form2.errors|yesno:'true,false' }}">
-        <form method="POST" action="{% url 'edit' product.id %}">
-            {% csrf_token %}
-            {{ form2.as_p }}
-
-            <button type="submit" class="btn btn-dark w-100 mt-2">
-                Save Changes
+            <button type="button"
+                    id="show-edit-form"
+                    class="btn btn-outline-dark w-100">
+                <i class="bi bi-pencil me-2"></i>
+                Edit Product
             </button>
-        </form>
 
-        <button type="button" id="cancel-edit" class="btn btn-light w-100 mt-2">
-            Cancel
-        </button>
-    </div>
-   </div>
+            <div id="edit-form-container"
+                 class="d-none mt-3"
+                 data-has-errors="{{ form2.errors|yesno:'true,false' }}">
 
+                <form method="POST" action="{% url 'edit' product.id %}">
+                    {% csrf_token %}
+                    {{ form2.as_p }}
+
+                    <button type="submit" class="btn btn-dark w-100 mt-2">
+                        Save Changes
+                    </button>
+                </form>
+
+                <button type="button"
+                        id="cancel-edit"
+                        class="btn btn-light w-100 mt-2">
+                    Cancel
+                </button>
+
+            </div>
+        </div>
 
         <!-- Record Sale -->
-       <div class="detail-card p-4 h-100">
+        <div class="detail-card p-4 h-100">
 
             <div class="d-flex align-items-center gap-2 mb-3">
                 <i class="bi bi-cart-plus fs-5"></i>
@@ -245,57 +359,54 @@
                 Record Sale
             </button>
 
-        <div id="sale-form-container" class="d-none mt-3" data-has-errors="{{ form1.errors|yesno:'true,false' }}">
+            <div id="sale-form-container"
+                 class="d-none mt-3"
+                 data-has-errors="{{ form1.errors|yesno:'true,false' }}">
 
-            <form method="POST"
-                action="{% url 'sales' product.id %}">
+                <form method="POST" action="{% url 'sales' product.id %}">
+                    {% csrf_token %}
+                    {{ form1.as_p }}
 
-                {% csrf_token %}
+                    <button type="submit"
+                            class="btn btn-success w-100 mt-2">
+                        Confirm Sale
+                    </button>
+                </form>
 
-                {{ form1.as_p }}
-
-                <button type="submit"
-                        class="btn btn-success w-100 mt-2">
-                    Confirm Sale
+                <button type="button"
+                        id="cancel-sale"
+                        class="btn btn-light w-100 mt-2">
+                    Cancel
                 </button>
 
-            </form>
-
-            <button type="button"
-                    id="cancel-sale"
-                    class="btn btn-light w-100 mt-2">
-                Cancel
-            </button>
+            </div>
 
         </div>
 
     </div>
-
-    </div>
-
 
     <!-- Recent Sales -->
     <div class="detail-card p-4 mb-4">
 
-        <div class="d-flex justify-content-between
-                    align-items-center mb-3">
-
+        <div class="d-flex justify-content-between align-items-center mb-3">
             <h5 class="fw-bold mb-0">Recent Sales</h5>
-
-            <span class="text-muted small">
-                Latest transactions
-            </span>
-
+            <span class="text-muted small">Latest transactions</span>
         </div>
 
         {% for sale in sales %}
 
-            <div class="d-flex justify-content-between
-                        align-items-center py-3 border-bottom">
+            <div class="d-flex justify-content-between align-items-center py-3 border-bottom">
 
                 <div>
                     <p class="fw-semibold small mb-1">
-                        {{ sale.quantity | intcomma }} units sold
+                        {{ sale.quantity|intcomma }} units sold
+
+                        {% if sale.variant %}
+                            · {{ sale.variant.size }}
+                            {% if sale.variant.colour %}
+                                / {{ sale.variant.colour }}
+                            {% endif %}
+                        {% endif %}
                     </p>
 
                     <small class="text-muted">
@@ -322,28 +433,21 @@
 
     </div>
 
-
     <!-- Danger Zone -->
     <div class="detail-card p-4 mb-4">
 
-        <h6 class="fw-bold text-danger mb-2">
-            Danger Zone
-        </h6>
+        <h6 class="fw-bold text-danger mb-2">Danger Zone</h6>
 
         <p class="text-muted small">
             Deactivate this product to remove it from your active inventory.
         </p>
 
-        <form method="POST"
-              action="{% url 'delete' product.id %}">
-
+        <form method="POST" action="{% url 'delete' product.id %}">
             {% csrf_token %}
 
-            <button type="submit"
-                    class="btn btn-outline-danger btn-sm">
+            <button type="submit" class="btn btn-outline-danger btn-sm">
                 Deactivate Product
             </button>
-
         </form>
 
     </div>

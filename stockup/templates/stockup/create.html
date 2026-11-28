@@ -15,7 +15,6 @@
 
 {% block content %}
 
-
 <style>
     .create-wrapper {
         max-width: 680px;
@@ -91,21 +90,20 @@
 
 <div class="create-wrapper">
 
-    <!-- Page heading -->
     <div class="mb-4">
         <h3 class="fw-bold mb-1">Add Product</h3>
         <p class="text-secondary small mb-0">
-            Add a new item to your inventory.
+            Add a new item and its first stock variant.
         </p>
     </div>
 
-    <!-- Form card -->
     <div class="create-card p-3 p-sm-4">
 
         <form method="POST">
             {% csrf_token %}
 
             {{ form.non_field_errors }}
+            {{ variant_form.non_field_errors }}
 
             <!-- Product Information -->
             <div class="mb-4">
@@ -116,7 +114,8 @@
                 </h6>
 
                 <div class="mb-3">
-                    <label class="form-label" for="{{ form.product_name.id_for_label }}">
+                    <label class="form-label"
+                           for="{{ form.product_name.id_for_label }}">
                         Product Name
                     </label>
 
@@ -128,7 +127,8 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label" for="{{ form.category.id_for_label }}">
+                    <label class="form-label"
+                           for="{{ form.category.id_for_label }}">
                         Category
                     </label>
 
@@ -139,28 +139,87 @@
                     {% endfor %}
                 </div>
 
-                <div class="row g-3">
+            </div>
+
+            <!-- Variant Information -->
+            <div class="section-divider pt-4 mb-4">
+
+                <h6 class="section-heading mb-1">
+                    <i class="bi bi-tags me-2"></i>
+                    Variant Information
+                </h6>
+
+                <p class="text-secondary small mb-3">
+                    Define the first size, colour and stock quantity for this product.
+                </p>
+
+                <div class="mb-3">
+                    <label class="form-label"
+                           for="{{ variant_form.sku.id_for_label }}">
+                        SKU
+                    </label>
+
+                    {{ variant_form.sku }}
+
+                    {% for error in variant_form.sku.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="row g-3 mb-3">
 
                     <div class="col-12 col-sm-6">
-                        <label class="form-label" for="{{ form.price.id_for_label }}">
-                            Selling Price (₦)
+                        <label class="form-label"
+                               for="{{ variant_form.size.id_for_label }}">
+                            Size
                         </label>
 
-                        {{ form.price }}
+                        {{ variant_form.size }}
 
-                        {% for error in form.price.errors %}
+                        {% for error in variant_form.size.errors %}
                             <div class="text-danger small mt-1">{{ error }}</div>
                         {% endfor %}
                     </div>
 
                     <div class="col-12 col-sm-6">
-                        <label class="form-label" for="{{ form.quantity.id_for_label }}">
+                        <label class="form-label"
+                               for="{{ variant_form.colour.id_for_label }}">
+                            Colour
+                        </label>
+
+                        {{ variant_form.colour }}
+
+                        {% for error in variant_form.colour.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-12 col-sm-6">
+                        <label class="form-label"
+                               for="{{ variant_form.price.id_for_label }}">
+                            Selling Price
+                        </label>
+
+                        {{ variant_form.price }}
+
+                        {% for error in variant_form.price.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-12 col-sm-6">
+                        <label class="form-label"
+                               for="{{ variant_form.quantity.id_for_label }}">
                             Initial Quantity
                         </label>
 
-                        {{ form.quantity }}
+                        {{ variant_form.quantity }}
 
-                        {% for error in form.quantity.errors %}
+                        {% for error in variant_form.quantity.errors %}
                             <div class="text-danger small mt-1">{{ error }}</div>
                         {% endfor %}
                     </div>
@@ -178,21 +237,21 @@
                 </h6>
 
                 <p class="text-secondary small mb-3">
-                    Choose when Iventra should flag this product as low stock.
+                    Choose when this variant should be flagged as low stock.
                 </p>
 
                 <label class="form-label"
-                       for="{{ form.is_low_stock.id_for_label }}">
+                       for="{{ variant_form.is_low_stock.id_for_label }}">
                     Low Stock Threshold
                 </label>
 
-                {{ form.is_low_stock }}
+                {{ variant_form.is_low_stock }}
 
                 <div class="form-text mt-2">
-                    You'll be alerted when available stock reaches this quantity.
+                    Iventra will flag this variant when its available quantity reaches this threshold.
                 </div>
 
-                {% for error in form.is_low_stock.errors %}
+                {% for error in variant_form.is_low_stock.errors %}
                     <div class="text-danger small mt-1">{{ error }}</div>
                 {% endfor %}
 
@@ -224,17 +283,3 @@
 
 {% block script %}
 {% endblock %}
-
-
-
-
-
-
-
-
-
-
-
-
-
- 

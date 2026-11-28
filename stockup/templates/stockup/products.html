@@ -465,7 +465,7 @@
                 </div>
 
                 <div class="summary-number">
-                    ₦{{ inventory_value|floatformat:-0| intcomma }}
+                    ${{ inventory_value|floatformat:-0| intcomma }}
                 </div>
                 <div class="summary-note">Based on current selling prices</div>
             </div>
@@ -549,40 +549,36 @@
 
             <div id="product-list">
 
-                {% for product in products %}
+               {% for product in products %}
 
                     <div class="product-row"
-                         data-name="{{ product.product_name|lower }}"
-                         data-category="{{ product.category|lower }}"
-                         data-status="{% if product.quantity == 0 %}out{% elif product.quantity <= product.is_low_stock %}low{% else %}in{% endif %}"
-                         data-price="{{ product.price }}"
-                         data-created="{{ product.created_at|date:'U' }}">
+                        data-name="{{ product.product_name|lower }}"
+                        data-category="{{ product.category|lower }}"
+                        data-status="{% if product.total_quantity == 0 %}out{% elif product.low_stock_variants > 0 %}low{% else %}in{% endif %}"
+                        data-price="{{ product.min_variant_price|default:0 }}"
+                        data-created="{{ product.created_at|date:'U' }}">
 
                         <div class="d-flex align-items-start gap-3">
 
-                            <!-- ICON -->
                             <div class="product-icon">
                                 <i class="bi bi-box-seam"></i>
                             </div>
 
-
-                            <!-- PRODUCT INFORMATION -->
                             <div class="flex-grow-1" style="min-width:0;">
 
-                                <!-- NAME AND STATUS -->
                                 <div class="d-flex align-items-center flex-wrap gap-2">
 
                                     <span class="product-name">
                                         {{ product.product_name }}
                                     </span>
 
-                                    {% if product.quantity == 0 %}
+                                    {% if product.total_quantity == 0 %}
                                         <span class="stock-badge badge-out">
                                             <i class="bi bi-x-circle"></i>
                                             Out of stock
                                         </span>
 
-                                    {% elif product.quantity <= product.is_low_stock %}
+                                    {% elif product.low_stock_variants > 0 %}
                                         <span class="stock-badge badge-low">
                                             <i class="bi bi-exclamation-circle"></i>
                                             Low stock
@@ -597,60 +593,62 @@
 
                                 </div>
 
-
                                 <div class="product-category">
                                     {{ product.category }}
                                 </div>
 
-
-                                <!-- KEY PRODUCT METRICS -->
                                 <div class="product-metrics">
 
                                     <div class="metric-item">
-                                        <div class="metric-label">Selling Price</div>
+                                        <div class="metric-label">Price Range</div>
                                         <div class="metric-value metric-price">
-                                            ₦{{ product.price|floatformat:-0|intcomma }}
+                                            {% if product.min_variant_price != None %}
+                                                ${{ product.min_variant_price|floatformat:2|intcomma }}
+                                                {% if product.min_variant_price != product.max_variant_price %}
+                                                    – ${{ product.max_variant_price|floatformat:2|intcomma }}
+                                                {% endif %}
+                                            {% else %}
+                                                —
+                                            {% endif %}
                                         </div>
                                     </div>
 
                                     <div class="metric-item">
                                         <div class="metric-label">Available</div>
                                         <div class="metric-value">
-                                            {{ product.quantity|intcomma }}
+                                            {{ product.total_quantity|intcomma }}
                                             <span class="metric-unit">units</span>
                                         </div>
                                     </div>
 
                                     <div class="metric-item">
-                                        <div class="metric-label">Threshold</div>
+                                        <div class="metric-label">Variants</div>
                                         <div class="metric-value">
-                                            {{ product.is_low_stock | intcomma }}
-                                            <span class="metric-unit">units</span>
+                                            {{ product.variant_count }}
+                                            <span class="metric-unit">options</span>
                                         </div>
                                     </div>
 
                                 </div>
 
-
-                                <!-- STOCK MESSAGE -->
                                 <div class="stock-message">
 
-                                    {% if product.quantity == 0 %}
+                                    {% if product.total_quantity == 0 %}
                                         <span class="text-danger">
                                             <i class="bi bi-exclamation-circle me-1"></i>
                                             This product is currently unavailable.
                                         </span>
 
-                                    {% elif product.quantity <= product.is_low_stock %}
+                                    {% elif product.low_stock_variants > 0 %}
                                         <span style="color:#a16207;">
                                             <i class="bi bi-exclamation-triangle me-1"></i>
-                                            Stock is at or below its alert threshold.
+                                            {{ product.low_stock_variants }} variant{{ product.low_stock_variants|pluralize }} at or below the stock threshold.
                                         </span>
 
                                     {% else %}
                                         <span class="text-success">
                                             <i class="bi bi-check-circle me-1"></i>
-                                            Stock level is healthy.
+                                            All variants have healthy stock levels.
                                         </span>
                                     {% endif %}
 
@@ -658,8 +656,6 @@
 
                             </div>
 
-
-                            <!-- DETAILS -->
                             <a href="{% url 'details' product.id %}" class="details-link">
                                 <span class="d-none d-sm-inline">Details</span>
                                 <i class="bi bi-arrow-up-right"></i>

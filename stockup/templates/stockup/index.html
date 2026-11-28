@@ -1,7 +1,7 @@
 {% extends "stockup/base.html" %}
 {% load static humanize %}
 
-{% block title %}Dashboard - StockUp{% endblock %}
+{% block title %}Dashboard - Iventra{% endblock %}
 
 {% block header_actions %}
 <a href="{%url 'create'%}" class="btn btn-dark btn-sm">
@@ -153,7 +153,7 @@
                 <p class="text-secondary mb-2">Today's Revenue</p>
 
                 <h1 class="revenue-amount mb-2">
-                    ₦{{ today_revenue|floatformat:-0|intcomma }}
+                    ${{ today_revenue|floatformat:-0|intcomma }}
                 </h1>
 
                 <p class="text-secondary mb-0">
@@ -219,7 +219,7 @@
 
                     <h2 class="summary-value low-stock">{{ low_stock|intcomma }}</h2>
 
-                    <p class="muted-text mb-0">Items to restock</p>
+                    <p class="muted-text mb-0">Variants to restock</p>
                 </div>
             </a>
         </div>
@@ -241,7 +241,13 @@
 
             <div>
                 <h6 class="fw-semibold mb-1">
-                    {{ sale.product.product_name }}
+                    {% if sale.variant %}
+                        {{ sale.variant.product.product_name }}
+                        {% if sale.variant.size %} · {{ sale.variant.size }}{% endif %}
+                        {% if sale.variant.colour %} · {{ sale.variant.colour }}{% endif %}
+                    {% else %}
+                        Product details unavailable
+                    {% endif %}
                 </h6>
 
                 <p class="muted-text mb-0">
@@ -251,8 +257,13 @@
 
             <div class="text-end">
                 <p class="fw-semibold mb-0">
-                    {{ sale.quantity | intcomma }} units
+                    {{ sale.quantity|intcomma }} units
                 </p>
+                <small class="muted-text">
+                    {% if sale.variant %}
+                        SKU: {{ sale.variant.sku }}
+                    {% endif %}
+                </small>
             </div>
 
         </div>
@@ -293,7 +304,13 @@
 
             <div>
                 <h6 class="fw-semibold mb-1">
-                    {{ sale.product.product_name }}
+                    {% if sale.variant %}
+                        {{ sale.variant.product.product_name }}
+                        {% if sale.variant.size %} · {{ sale.variant.size }}{% endif %}
+                        {% if sale.variant.colour %} · {{ sale.variant.colour }}{% endif %}
+                    {% else %}
+                        Product details unavailable
+                    {% endif %}
                 </h6>
 
                 <p class="muted-text mb-0">
@@ -301,9 +318,16 @@
                 </p>
             </div>
 
-            <p class="mb-0 fw-semibold">
-                {{ sale.quantity|intcomma }} units
-            </p>
+            <div class="text-end">
+                <p class="mb-0 fw-semibold">
+                    {{ sale.quantity|intcomma }} units
+                </p>
+                <small class="muted-text">
+                    {% if sale.variant %}
+                        SKU: {{ sale.variant.sku }}
+                    {% endif %}
+                </small>
+            </div>
 
         </div>
 

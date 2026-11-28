@@ -2,11 +2,18 @@
 
 
 {% for sale in sales %}
+
 <div class="sale-row d-flex justify-content-between align-items-center">
 
     <div>
         <h6 class="fw-semibold mb-1">
-            {{ sale.product.product_name }}
+            {% if sale.variant %}
+                {{ sale.variant.product.product_name }}
+                {% if sale.variant.size %} · {{ sale.variant.size }}{% endif %}
+                {% if sale.variant.colour %} · {{ sale.variant.colour }}{% endif %}
+            {% else %}
+                Product details unavailable
+            {% endif %}
         </h6>
 
         <p class="muted-text mb-0">
@@ -14,10 +21,18 @@
         </p>
     </div>
 
-    <p class="mb-0 fw-semibold">
-        {{ sale.quantity|intcomma }} units
-    </p>
+    <div class="text-end">
+        <p class="mb-0 fw-semibold">
+            {{ sale.quantity|intcomma }} units
+        </p>
+
+        <small class="muted-text">
+            {% if sale.variant %}
+                SKU: {{ sale.variant.sku }}
+            {% endif %}
+        </small>
+    </div>
 
 </div>
-{% endfor %}
 
+{% endfor %}

@@ -144,28 +144,28 @@
     <div class="col-12 col-md-4">
         <div class="summary-card">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <span class="text-muted small">Products needing attention</span>
+                <span class="text-muted small">Variants needing attention</span>
                 <div class="summary-icon"
                      style="background:#fff4df;color:#a16207;">
                     <i class="bi bi-exclamation-triangle"></i>
                 </div>
             </div>
             <div class="summary-number">{{ total_low_stock|intcomma }}</div>
-            <small class="text-muted">Total products to restock</small>
+            <small class="text-muted">Total variants to restock</small>
         </div>
     </div>
 
     <div class="col-12 col-md-4">
         <div class="summary-card">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <span class="text-muted small">Low stock</span>
+                <span class="text-muted small">Low stock variants</span>
                 <div class="summary-icon"
                      style="background:#fff4df;color:#a16207;">
                     <i class="bi bi-box-seam"></i>
                 </div>
             </div>
             <div class="summary-number">{{ total_low_stock|intcomma }}</div>
-            <small class="text-muted">Products below threshold or at it</small>
+            <small class="text-muted">Variants below threshold or at it</small>
         </div>
     </div>
 
@@ -179,7 +179,7 @@
                 </div>
             </div>
             <div class="summary-number">{{ out_of_stock }}</div>
-            <small class="text-muted">Products with zero quantity</small>
+            <small class="text-muted">Variants with zero quantity</small>
         </div>
     </div>
 
@@ -212,7 +212,7 @@
                 All ({{ total_low_stock }})
             </button>
             <button class="filter-btn" data-filter="low">
-                Low Stock ({{ low_stock_count }})
+                Low Stock ({{ low_stock }})
             </button>
             <button class="filter-btn" data-filter="out">
                 Out of Stock ({{ out_of_stock }})
@@ -220,105 +220,115 @@
         </div>
     </div>
 
-    {% if products %}
+    {% if variants %}
 
-        <div id="product-list">
+    <div id="product-list">
 
-            {% for product in products %}
+        {% for variant in variants %}
 
-                <div class="product-row"
-                     data-name="{{ product.product_name|lower }}"
-                     data-status="{% if product.quantity == 0 %}out{% else %}low{% endif %}">
+            <div class="product-row"
+                 data-name="{{ variant.product.product_name|lower }} {{ variant.size|lower }} {{ variant.colour|lower }} {{ variant.sku|lower }}"
+                 data-status="{% if variant.quantity == 0 %}out{% else %}low{% endif %}">
 
-                    <div class="d-flex align-items-center gap-3">
+                <div class="d-flex align-items-center gap-3">
 
-                        <div class="product-icon">
-                            <i class="bi bi-box-seam"></i>
+                    <div class="product-icon">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+
+                    <div class="flex-grow-1 min-width-0">
+
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+
+                            <span class="fw-semibold">
+                                {{ variant.product.product_name }}
+                            </span>
+
+                            {% if variant.quantity == 0 %}
+                                <span class="stock-badge badge-out">
+                                    Out of stock
+                                </span>
+                            {% else %}
+                                <span class="stock-badge badge-low">
+                                    Low stock
+                                </span>
+                            {% endif %}
+
                         </div>
 
-                        <div class="flex-grow-1 min-width-0">
+                        <small class="text-muted">
+                            {{ variant.product.get_category_display }}
+                            {% if variant.size %} · {{ variant.size }}{% endif %}
+                            {% if variant.colour %} · {{ variant.colour }}{% endif %}
+                        </small>
 
-                            <div class="d-flex flex-wrap
-                                        align-items-center gap-2 mb-1">
-
-                                <span class="fw-semibold">
-                                    {{ product.product_name }}
-                                </span>
-
-                                {% if product.quantity == 0 %}
-                                    <span class="stock-badge badge-out">
-                                        Out of stock
-                                    </span>
-                                {% else %}
-                                    <span class="stock-badge badge-low">
-                                        Low stock
-                                    </span>
-                                {% endif %}
-
-                            </div>
+                        <div class="d-flex flex-wrap gap-3 mt-2">
 
                             <small class="text-muted">
-                                {{ product.get_category_display }}
+                                SKU:
+                                <strong class="text-dark">
+                                    {{ variant.sku }}
+                                </strong>
                             </small>
 
-                            <div class="d-flex flex-wrap gap-3 mt-2">
-                                <small class="text-muted">
-                                    Price:
-                                    <strong class="text-dark">
-                                        {{ product.price| floatformat:-0| intcomma }}
-                                    </strong>
-                                </small>
+                            <small class="text-muted">
+                                Price:
+                                <strong class="text-dark">
+                                    ${{ variant.price|floatformat:2|intcomma }}
+                                </strong>
+                            </small>
 
-                                <small class="text-muted">
-                                    Available:
-                                    <strong class="text-dark">
-                                        {{ product.quantity }}
-                                    </strong>
-                                </small>
+                            <small class="text-muted">
+                                Available:
+                                <strong class="text-dark">
+                                    {{ variant.quantity }}
+                                </strong>
+                            </small>
 
-                                <small class="text-muted">
-                                    Threshold:
-                                    <strong class="text-dark">
-                                        {{ product.is_low_stock }}
-                                    </strong>
-                                </small>
-                            </div>
+                            <small class="text-muted">
+                                Threshold:
+                                <strong class="text-dark">
+                                    {{ variant.is_low_stock }}
+                                </strong>
+                            </small>
 
                         </div>
-
-                        <a href="{% url 'details' product.id %}"
-                           class="details-link text-nowrap">
-                            Details
-                            <i class="bi bi-arrow-up-right"></i>
-                        </a>
 
                     </div>
 
+                    <a href="{% url 'details' variant.product.id %}"
+                       class="details-link text-nowrap">
+                        Details
+                        <i class="bi bi-arrow-up-right"></i>
+                    </a>
+
                 </div>
 
-            {% endfor %}
+            </div>
 
-        </div>
+        {% endfor %}
 
-        <div id="empty-search" class="text-center py-5 d-none">
-            <i class="bi bi-search fs-2 text-muted"></i>
-            <p class="text-muted mt-2 mb-0">
-                No matching products found.
-            </p>
-        </div>
+    </div>
+
+    <div id="empty-search" class="text-center py-5 d-none">
+        <i class="bi bi-search fs-2 text-muted"></i>
+        <p class="text-muted mt-2 mb-0">
+            No matching variants found.
+        </p>
+    </div>
 
     {% else %}
 
         <div class="text-center py-5 px-3">
             <div class="summary-icon mx-auto mb-3"
-                 style="background:#eaf7ef;color:#198754;width:55px;height:55px;">
+                style="background:#eaf7ef;color:#198754;width:55px;height:55px;">
                 <i class="bi bi-check-circle fs-4"></i>
             </div>
 
             <h5 class="fw-bold">You're all caught up!</h5>
 
             <p class="text-muted mb-0">
-                None of your products currently need restocking.
+                None of your product variants currently need restocking.
             </p>
         </div>
 

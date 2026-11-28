@@ -203,32 +203,41 @@
                 </div>
             {% endif %}
 
-            <!-- Product -->
+            <!-- Product Variant -->
             <div class="mb-3">
-                <label for="id_product" class="sale-label">
-                    Select Product
+                <label for="id_variant" class="sale-label">
+                    Select Product / Variant
                 </label>
 
-                <select name="product" id="id_product" class="sale-input" required>
-                    <option value="">Choose a product</option>
+                <select name="variant" id="id_variant" class="sale-input" required>
+                    <option value="">Choose a product variant</option>
 
-                    {% for item in products %}
-                        <option value="{{ item.pk }}"
-                                data-price="{{ item.price }}"
-                                data-quantity="{{ item.quantity }}"
-                                {% if form.product.value|stringformat:"s" == item.pk|stringformat:"s" %}selected{% endif %}>
-                            {{ item.product_name }}
+                    {% for variant in form.fields.variant.queryset %}
+                        <option value="{{ variant.pk }}"
+                                data-price="{{ variant.price }}"
+                                data-quantity="{{ variant.quantity }}"
+                                data-label="{{ variant.product.product_name }}{% if variant.size %} - {{ variant.size }}{% endif %}{% if variant.colour %} - {{ variant.colour }}{% endif %}"
+                                {% if form.variant.value|stringformat:"s" == variant.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ variant.product.product_name }}
+                            {% if variant.size %} - {{ variant.size }}{% endif %}
+                            {% if variant.colour %} - {{ variant.colour }}{% endif %}
+                            ({{ variant.sku }})
                         </option>
                     {% endfor %}
                 </select>
 
-                {% for error in form.product.errors %}
+                {% for error in form.variant.errors %}
                     <div class="sale-error">{{ error }}</div>
                 {% endfor %}
             </div>
 
             <!-- Product information -->
             <div class="sale-info">
+                <div class="sale-info-row">
+                    <span class="sale-muted">Selected variant</span>
+                    <span class="sale-info-value" id="selected-variant">—</span>
+                </div>
+
                 <div class="sale-info-row">
                     <span class="sale-muted">Available stock</span>
                     <span class="sale-info-value" id="available-stock">—</span>
@@ -282,7 +291,7 @@
 
                 <div class="sale-info-row">
                     <span class="fw-semibold">Total Sale</span>
-                    <span class="sale-total" id="sale-total">₦0.00</span>
+                    <span class="sale-total" id="sale-total">$0.00</span>
                 </div>
             </div>
 
